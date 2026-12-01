@@ -295,7 +295,7 @@ out.push(section("Where the lines went", `<div class="treemap">${tiles}</div><di
 
 // The agent's skipped visuals stay in review.json for checking the agent;
 // they are not part of reviewing the change.
-for (const s of review.skipped) checks.push(`skipped ${s.visual}: ${s.why}`);
+for (const s of review.skipped) checks.push(`skipped ${s.visual}: ${String(s.why ?? "").replace(/\*\*(.+?)\*\*/g, "$1")}`);
 
 out.push(`<footer>Base <code>${facts.base.slice(0, 7)}</code> · head <code>${facts.head.slice(0, 7)}</code>${facts.uncommitted ? " with uncommitted changes" : ""} · drawn by pr-content-visualiser</footer>`);
 

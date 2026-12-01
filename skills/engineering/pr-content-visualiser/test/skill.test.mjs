@@ -186,3 +186,14 @@ test("the trail draws as a tree under what was wanted", () => {
   // Step 3 follows step 2, so it sits in step 2's list.
   assert.match(page, /<span class="n">2<\/span>.*?<ul><li><div class="link needed">\s*<div class="ntop"><span class="n">3<\/span>/s);
 });
+
+test("checks.txt gives a skipped visual's reason as plain text", () => {
+  const review = fixture("review.json");
+  review.skipped = [{ visual: "layers", why: "Over budget: the **server** layer is in the change map." }];
+  const dir = mkdtempSync(join(tmpdir(), "review-checks-"));
+  const file = join(dir, "review.json");
+  writeFileSync(file, JSON.stringify(review));
+  execFileSync("node", [join(scripts, "render.mjs"), "--facts", join(here, "fixtures", "facts.json"), "--review", file,
+    "--glossary", join(here, "fixtures", "glossary.md"), "--out", join(dir, "page.html"), "--checks", join(dir, "checks.txt")], { stdio: "ignore" });
+  assert.match(readFileSync(join(dir, "checks.txt"), "utf8"), /^skipped layers: Over budget: the server layer is in the change map\.$/m);
+});

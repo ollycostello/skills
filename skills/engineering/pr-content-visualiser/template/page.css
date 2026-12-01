@@ -1,34 +1,35 @@
-/* The page's one stylesheet, inlined into the page. It uses GitHub's palettes,
-   light and dark, so it reads like the pull request it came from. Hue is kept for
-   change state (always with a symbol, R23) and the treemap's kinds (always
-   labelled); areas are greys (D9). The theme follows the system unless the
-   reader picks one with the header toggle, which sets data-theme on <html>. */
+/* The page's one stylesheet, inlined into the page. A drafting-sheet look: a faint
+   grid, square corners, uppercase letter-spaced labels and one vermilion accent on
+   warm paper (light) or warm near-black (dark). Hue is kept for change state, always
+   with a symbol (R23): purple new, amber changed, rose removed; areas are greys (D9).
+   The theme follows the system unless the reader picks one with the header toggle,
+   which sets data-theme on <html>. */
 :root {
   color-scheme: light;
-  --bg: #ffffff; --ink: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa; --still: #818b98;
-  --new: #1a7f37; --new-bg: #dafbe1; --chg: #9a6700; --chg-bg: #fff8c5; --gone: #d1242f; --gone-bg: #ffebe9;
-  --accent: #0969da; --tip-bg: #1f2328; --tip-ink: #ffffff;
-  --a0: #f6f8fa; --a1: #eff2f5; --a2: #e6eaef; --a3: #dde3ea; --a4: #d4dbe3;
-  --code: #0969da; --tests: #bc4c00; --docs: #8250df;
+  --bg: #fbf8f3; --grid: #efe8de; --head: #120f0c; --ink: #1d1712; --muted: #65564a; --line: #d3c6b8; --soft: #f3ede4; --card: #ffffff; --still: #8a7a6c;
+  --new: #6d3fc4; --new-bg: #efe7fb; --chg: #8f5f00; --chg-bg: #fbf0d2; --gone: #c4183f; --gone-bg: #fbe4e8;
+  --accent: #d2401c; --tip-bg: #1d1712; --tip-ink: #fbf8f3;
+  --a0: #f6f1ea; --a1: #f0e9df; --a2: #e9e1d5; --a3: #e2d8cb; --a4: #dacfc0;
+  --code: #b8492c; --tests: #9a6a10; --docs: #6d3fc4;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   color-scheme: dark;
-  --bg: #0d1117; --ink: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22; --still: #6e7681;
-  --new: #3fb950; --new-bg: #12261e; --chg: #d29922; --chg-bg: #2b2111; --gone: #f85149; --gone-bg: #2d1316;
-  --accent: #4493f8; --tip-bg: #e6edf3; --tip-ink: #0d1117;
-  --a0: #161b22; --a1: #1c2128; --a2: #22272e; --a3: #2d333b; --a4: #373e47;
-  --code: #1f4f8f; --tests: #8a4a20; --docs: #5a3f94;
+  --bg: #120f0c; --grid: #1f1914; --head: #ffffff; --ink: #f8efe4; --muted: #c2b1a0; --line: #4a3d32; --soft: #1c1713; --card: #0d0b09; --still: #9a8878;
+  --new: #c9a6ff; --new-bg: #271d38; --chg: #ffc94d; --chg-bg: #2e2410; --gone: #ff5577; --gone-bg: #33141c;
+  --accent: #ff6b4a; --tip-bg: #f8efe4; --tip-ink: #120f0c;
+  --a0: #1a1511; --a1: #211b16; --a2: #29221b; --a3: #312820; --a4: #3a3026;
+  --code: #8a3b26; --tests: #7a5a1c; --docs: #6a4fa0;
 } }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0d1117; --ink: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22; --still: #6e7681;
-  --new: #3fb950; --new-bg: #12261e; --chg: #d29922; --chg-bg: #2b2111; --gone: #f85149; --gone-bg: #2d1316;
-  --accent: #4493f8; --tip-bg: #e6edf3; --tip-ink: #0d1117;
-  --a0: #161b22; --a1: #1c2128; --a2: #22272e; --a3: #2d333b; --a4: #373e47;
-  --code: #1f4f8f; --tests: #8a4a20; --docs: #5a3f94;
+  --bg: #120f0c; --grid: #1f1914; --head: #ffffff; --ink: #f8efe4; --muted: #c2b1a0; --line: #4a3d32; --soft: #1c1713; --card: #0d0b09; --still: #9a8878;
+  --new: #c9a6ff; --new-bg: #271d38; --chg: #ffc94d; --chg-bg: #2e2410; --gone: #ff5577; --gone-bg: #33141c;
+  --accent: #ff6b4a; --tip-bg: #f8efe4; --tip-ink: #120f0c;
+  --a0: #1a1511; --a1: #211b16; --a2: #29221b; --a3: #312820; --a4: #3a3026;
+  --code: #8a3b26; --tests: #7a5a1c; --docs: #6a4fa0;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+body { margin: 0; background-color: var(--bg); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; background-attachment: fixed; color: var(--ink); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
 main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
 h1 { font-size: 23px; line-height: 1.25; margin: 4px 0 10px; }
 h2 { font-size: 17px; margin: 0 0 6px; }
@@ -189,3 +190,22 @@ table.states tr.removed td:not(:last-child) { text-decoration: line-through; col
 .tile-key { color: #fff; border: 0; }
 footer { margin-top: 30px; font-size: 11.5px; border-top: 1px solid var(--line); padding-top: 8px; }
 @media (max-width: 560px) { .sides, .cols3 { grid-template-columns: 1fr; } .screen { width: 92px; } }
+/* drafting-sheet details: square corners, uppercase labels, the accent on numbers and the result */
+h1 { font-size: 27px; font-weight: 500; letter-spacing: -.01em; color: var(--head); }
+h2 { font-size: 18px; font-weight: 500; color: var(--head); }
+h3, .kicker, .shapecap, .chain .role, .side .head, footer, th { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+.graph, .lanes, .band, .lane, .side, .pinfo, .example-run, .link, .wanted, .kind, .lstep, .node, .chip, .part, section.check, .diff, button.theme, .mk, .sym, .tag, code { border-radius: 2px !important; }
+.bname { color: var(--ink); }
+.graph .node, .lstep, .link { background: var(--card); }
+.graph .node.same { background: transparent; color: var(--ink); opacity: .85; }
+.w-same { stroke: var(--still); }
+.link .n, .lstep .n { border-radius: 0; background: transparent !important; color: var(--accent); border: 1px solid var(--accent); }
+.lstep.new .n { color: var(--new); border-color: var(--new); } .lstep.changed .n { color: var(--chg); border-color: var(--chg); } .lstep.removed .n { color: var(--gone); border-color: var(--gone); }
+.screen .n { border-radius: 0; background: var(--bg) !important; color: var(--accent); border: 1px solid var(--accent); }
+.screen.new .n, .screen.changed .n { color: var(--new); border-color: var(--new); }
+.link.main { border: 1.5px solid var(--accent); }
+.wanted { background: transparent; border: 1px dashed var(--accent); color: var(--head); }
+.side.before { background: transparent; border-style: dashed; }
+.side.after { border: 1px solid var(--accent); } .side.after .head { color: var(--accent); }
+section.check { border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--bg) 85%, transparent); }
+ins { color: var(--ink); background: transparent; border-left: 2px solid var(--new); padding-left: 4px; }
