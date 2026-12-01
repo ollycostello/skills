@@ -20,7 +20,7 @@ Everything runs with Node alone and offline (except `--pr`, which asks `gh`), an
 1. **Facts.**
 
    ```sh
-   node SKILL/scripts/facts.mjs --repo . [--pr <n>] [--base <sha>] [--screenshots shots.json] --out <dir>/facts.json
+   node SKILL/scripts/facts.mjs --repo . [--pr <n>] [--base <sha>] [--repository <owner/name>] [--screenshots shots.json] --out <dir>/facts.json
    ```
 
    Leave `--base` out to compare against the default branch. Pass a screenshots list only if you were given one. Done when `facts.json` lists every file the change touches.
