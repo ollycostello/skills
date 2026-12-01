@@ -1,0 +1,64 @@
+{
+  "title": "Reminders fire at the time the user chose, wherever they are",
+  "purpose": "A **reminder** set for 9:00 fired at 9:00 in the server's time zone, so anyone abroad was told at the wrong hour. Now each **reminder** is read in the user's **home zone**.",
+  "biggerGoal": "This is part of making Remindly usable while travelling.",
+  "outcome": {
+    "example": "A user in Tokyo sets a **reminder** for 9:00 tomorrow to call the hotel.",
+    "before": { "caption": "What the user got before", "items": ["The phone buzzed at 18:00 Tokyo time, which is 9:00 in London."] },
+    "after": { "caption": "What the user gets now", "items": ["The phone buzzes at 9:00 Tokyo time.", "Flying home moves the **home zone**, and later reminders follow it."] }
+  },
+  "areas": [
+    { "id": "phone", "name": "Phone app", "icon": "phone" },
+    { "id": "api", "name": "API service", "icon": "server" },
+    { "id": "database", "name": "Database", "icon": "database" },
+    { "id": "outside", "name": "Push service", "icon": "outside" }
+  ],
+  "trail": {
+    "wanted": "every reminder fires at the hour the user chose, in their own time zone",
+    "steps": [
+      { "follows": 0, "role": "main", "did": "Saving a **reminder** stores the moment it is due, worked out in the user's **home zone**.", "because": "A bare clock time means nothing without a time zone.", "parts": ["save"] },
+      { "follows": 1, "role": "needed", "did": "The phone sends its **home zone** with every **reminder** it saves.", "because": "Saving can't use a time zone it was never told.", "parts": ["edit"] },
+      { "follows": 2, "role": "needed", "did": "The phone notices when its time zone changes and remembers it as the **home zone**.", "because": "The phone can only send a time zone it has kept track of.", "parts": ["zone"] },
+      { "follows": 1, "role": "consistency", "did": "The **scheduler** compares stored moments instead of clock times.", "because": "With moments stored, comparing clock times would fire reminders at the old hour.", "parts": ["due"] },
+      { "follows": 1, "role": "linking", "did": "The reminders store keeps the due moment beside the clock time the user typed.", "because": "Both saving and the scheduler read the same stored record.", "parts": ["store"] }
+    ]
+  },
+  "changeMap": {
+    "parts": [
+      { "id": "zone", "label": "home zone tracker", "area": "phone", "state": "new", "files": ["app/src/settings/zone.ts"] },
+      { "id": "edit", "label": "reminder editor", "area": "phone", "state": "changed", "files": ["app/src/reminders/edit.tsx"] },
+      { "id": "save", "label": "save reminder", "area": "api", "state": "changed", "files": ["api/src/reminders/save.ts"] },
+      { "id": "due", "label": "Scheduler", "area": "api", "state": "changed", "files": ["api/src/scheduler/due.ts"] },
+      { "id": "store", "label": "reminders store", "area": "database", "state": "changed", "files": ["api/src/store/reminders.ts"] },
+      { "id": "push", "label": "push service", "area": "outside", "state": "same" }
+    ],
+    "links": [
+      { "from": "zone", "to": "edit", "state": "new" },
+      { "from": "edit", "to": "save", "state": "same" },
+      { "from": "save", "to": "store", "state": "same" },
+      { "from": "due", "to": "store", "state": "same" },
+      { "from": "due", "to": "push", "state": "same" }
+    ]
+  },
+  "newNames": [
+    { "name": "homeZone", "family": "Home zone", "meaning": "The time zone the phone last saw, sent with each **reminder**." }
+  ],
+  "visuals": {
+    "focus": {
+      "because": "This is here because reminders saved before the change have no stored moment, and nothing else on the page shows how they are read.",
+      "what": "A **reminder** saved before this change has no due moment, so the **scheduler** reads its clock time in the server's time zone as before. Check that this is the behaviour you want for old reminders.",
+      "file": "api/src/scheduler/due.ts",
+      "removed": ["if (r.time === nowClock()) fire(r)"],
+      "added": ["const at = r.dueAt ?? clockInServerZone(r.time)", "if (at <= now) fire(r)"]
+    }
+  },
+  "skipped": [
+    { "visual": "journey", "why": "We left this out because the user takes the same steps as before." },
+    { "visual": "inputToRecord", "why": "We left this out because the outcome already shows the one value that changes." },
+    { "visual": "stepsByArea", "why": "We left this out because the change map already shows the flow from the phone to the push service." },
+    { "visual": "shapeBeforeAfter", "why": "We left this out because no job moves between parts." },
+    { "visual": "layers", "why": "We left this out because the change map shows every layer it touches." },
+    { "visual": "states", "why": "We left this out because a **reminder** gains no new states." },
+    { "visual": "cost", "why": "We left this out because the change adds no paid calls." }
+  ]
+}

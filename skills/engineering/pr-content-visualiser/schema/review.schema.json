@@ -1,0 +1,806 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "review.json",
+  "description": "What the agent writes about its change. facts.json and a fixed template turn it into the page.",
+  "type": "object",
+  "required": [
+    "title",
+    "purpose",
+    "biggerGoal",
+    "outcome",
+    "areas",
+    "trail",
+    "changeMap",
+    "newNames",
+    "visuals",
+    "skipped"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "area": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$",
+      "description": "The id of one of the review's areas."
+    },
+    "state": {
+      "enum": [
+        "new",
+        "changed",
+        "removed",
+        "same"
+      ]
+    },
+    "prose": {
+      "type": "string",
+      "description": "Plain words. **Term** only for a glossary term, `code` for a code name."
+    },
+    "because": {
+      "type": "string",
+      "minLength": 10,
+      "description": "One line: which part of the trigger this change meets."
+    },
+    "part": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "area",
+        "state"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*$"
+        },
+        "label": {
+          "type": "string",
+          "description": "Plain text: a glossary term or a code name, with no ** or backticks."
+        },
+        "area": {
+          "$ref": "#/$defs/area"
+        },
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The diff's paths this part's changes are in, as facts.json lists them. The template adds up their lines. Omit for an untouched part."
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "state"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "new",
+            "same",
+            "removed"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "description": "At most four words."
+        }
+      }
+    },
+    "map": {
+      "type": "object",
+      "required": [
+        "parts",
+        "links"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/part"
+          },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "text",
+        "state"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "description": "At most eight plain words."
+        },
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "reply": {
+          "type": "boolean"
+        }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "required": [
+        "caption",
+        "items"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "caption": {
+          "$ref": "#/$defs/prose"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prose"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        }
+      }
+    }
+  },
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "What the change does, as a user would say it."
+    },
+    "purpose": {
+      "$ref": "#/$defs/prose",
+      "description": "Two to four sentences: the problem, who it is for, what they can do now."
+    },
+    "biggerGoal": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outcome": {
+      "type": "object",
+      "required": [
+        "example",
+        "before",
+        "after"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "example": {
+          "$ref": "#/$defs/prose",
+          "description": "The one concrete case both columns describe."
+        },
+        "before": {
+          "$ref": "#/$defs/facts"
+        },
+        "after": {
+          "$ref": "#/$defs/facts"
+        }
+      }
+    },
+    "areas": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "description": "Where the code runs, from the person using it outwards: each band and lane on the page is one of these.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "icon"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]*$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "icon": {
+            "enum": [
+              "phone",
+              "browser",
+              "desktop",
+              "terminal",
+              "server",
+              "worker",
+              "queue",
+              "database",
+              "files",
+              "library",
+              "build",
+              "ai",
+              "outside"
+            ]
+          }
+        }
+      }
+    },
+    "trail": {
+      "type": "object",
+      "required": [
+        "wanted",
+        "steps"
+      ],
+      "additionalProperties": false,
+      "description": "How the change grew from what was wanted: the main task, then each step it made necessary.",
+      "properties": {
+        "wanted": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "What was wanted, in the asker's terms, as one short phrase."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": [
+              "follows",
+              "role",
+              "did",
+              "because",
+              "parts"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "follows": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5,
+                "description": "0 when this step comes straight from what was wanted; otherwise the number of the earlier step that made it necessary."
+              },
+              "role": {
+                "enum": [
+                  "main",
+                  "needed",
+                  "consistency",
+                  "linking"
+                ],
+                "description": "main: the task that delivers what was wanted. needed: a piece the step it follows can't work without. consistency: a change elsewhere so the rest still agrees with it. linking: what connects the pieces so they work as one."
+              },
+              "did": {
+                "type": "string",
+                "maxLength": 140,
+                "description": "What we built or changed for it, in one short sentence. Plain words; **Term** for a glossary term; no `code`."
+              },
+              "because": {
+                "type": "string",
+                "maxLength": 120,
+                "description": "Why the step it follows forced this one, in one short sentence. Plain words; **Term** for a glossary term; no `code`."
+              },
+              "parts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "description": "Part ids from changeMap."
+              }
+            }
+          }
+        }
+      }
+    },
+    "changeMap": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/map"
+        }
+      ],
+      "description": "At most 10 parts."
+    },
+    "newNames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "family",
+          "meaning"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "family": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The glossary term it belongs under, or null."
+          },
+          "meaning": {
+            "$ref": "#/$defs/prose"
+          }
+        }
+      }
+    },
+    "visuals": {
+      "type": "object",
+      "additionalProperties": false,
+      "maxProperties": 4,
+      "properties": {
+        "journey": {
+          "type": "object",
+          "required": [
+            "because",
+            "steps"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "because": {
+              "$ref": "#/$defs/because"
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "required": [
+                  "screen",
+                  "shows",
+                  "does",
+                  "state"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "screen": {
+                    "type": "string"
+                  },
+                  "shows": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 3
+                  },
+                  "does": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "$ref": "#/$defs/state"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "inputToRecord": {
+          "type": "object",
+          "required": [
+            "because",
+            "input",
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "because": {
+              "$ref": "#/$defs/because"
+            },
+            "input": {
+              "type": "string",
+              "description": "What goes in, such as \"an easyJet return-flight email\"."
+            },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "field",
+                  "before",
+                  "after"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "description": "The line of input, verbatim and short."
+                  },
+                  "field": {
+                    "$ref": "#/$defs/prose"
+                  },
+                  "before": {
+                    "type": "string"
+                  },
+                  "after": {
+                    "type": "string"
+                  },
+                  "fixed": {
+                    "type": "boolean",
+                    "description": "True when the before value was wrong, so the page marks it \u2717 and the after \u2713."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stepsByArea": {
+          "type": "object",
+          "required": [
+            "because",
+            "steps"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "because": {
+              "$ref": "#/$defs/because"
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "required": [
+                  "area",
+                  "text",
+                  "state"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "area": {
+                    "$ref": "#/$defs/area"
+                  },
+                  "text": {
+                    "$ref": "#/$defs/prose"
+                  },
+                  "state": {
+                    "$ref": "#/$defs/state"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "example": {
+              "type": "object",
+              "required": [
+                "input",
+                "steps"
+              ],
+              "additionalProperties": false,
+              "description": "One concrete case traced through the same steps, when a real input makes the flow easier to follow.",
+              "properties": {
+                "input": {
+                  "$ref": "#/$defs/prose",
+                  "description": "The case, such as \"a PDF with two flights\"."
+                },
+                "steps": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 6,
+                  "items": {
+                    "$ref": "#/$defs/prose"
+                  },
+                  "description": "What happens to that case at each step, one per step, in the same order."
+                }
+              }
+            }
+          }
+        },
+        "shapeBeforeAfter": {
+          "type": "object",
+          "required": [
+            "because",
+            "before",
+            "after"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "because": {
+              "$ref": "#/$defs/because"
+            },
+            "before": {
+              "$ref": "#/$defs/map"
+            },
+            "after": {
+              "$ref": "#/$defs/map"
+            }
+          }
+        },
+        "layers": {
+          "type": "object",
+          "required": [
+            "because",
+            "layers"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "because": {
+              "$ref": "#/$defs/because"
+            },
+            "layers": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "touched"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "touched": {
+                    "type": "boolean"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "states": {
+          "type": "object",
+          "required": [
+            "because",
+            "of",
+            "states",
+            "moves"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "because": {
+              "$ref": "#/$defs/because"
+            },
+            "of": {
+              "type": "string",
+              "description": "What has the states, such as \"a flight\"."
+            },
+            "states": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "state"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "$ref": "#/$defs/state"
+                  }
+                }
+              }
+            },
+            "moves": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "to",
+                  "state"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  },
+                  "when": {
+                    "type": "string",
+                    "description": "What makes it move, as one plain phrase, such as \"it has both times\"."
+                  },
+                  "state": {
+                    "$ref": "#/$defs/state"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "focus": {
+          "type": "object",
+          "required": [
+            "because",
+            "what",
+            "file",
+            "removed",
+            "added"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "because": {
+              "$ref": "#/$defs/because"
+            },
+            "what": {
+              "$ref": "#/$defs/prose",
+              "description": "What changed that the rest of the page makes easy to miss, why it matters, and exactly what to check."
+            },
+            "file": {
+              "type": "string"
+            },
+            "removed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 6
+            },
+            "added": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8
+            }
+          }
+        },
+        "cost": {
+          "type": "object",
+          "required": [
+            "because",
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "because": {
+              "$ref": "#/$defs/because"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "what",
+                  "before",
+                  "after"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "what": {
+                    "type": "string"
+                  },
+                  "before": {
+                    "type": "string"
+                  },
+                  "after": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "skipped": {
+      "type": "array",
+      "description": "Every visual from the trigger table not in visuals, with why.",
+      "items": {
+        "type": "object",
+        "required": [
+          "visual",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "visual": {
+            "enum": [
+              "journey",
+              "inputToRecord",
+              "stepsByArea",
+              "shapeBeforeAfter",
+              "layers",
+              "states",
+              "focus",
+              "cost"
+            ]
+          },
+          "why": {
+            "$ref": "#/$defs/prose"
+          }
+        }
+      }
+    },
+    "storedData": {
+      "type": "object",
+      "description": "Required when facts.json lists schemaFiles: what changes about the stored records.",
+      "required": [
+        "summary",
+        "fields"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "$ref": "#/$defs/prose",
+          "description": "What changes about the stored records, and why."
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "record",
+              "field",
+              "state",
+              "holds",
+              "existing"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "record": {
+                "type": "string",
+                "description": "The stored record, such as \"booking\"."
+              },
+              "field": {
+                "type": "string",
+                "description": "The field's name in the schema."
+              },
+              "state": {
+                "$ref": "#/$defs/state"
+              },
+              "holds": {
+                "$ref": "#/$defs/prose",
+                "description": "What the field holds, in plain words."
+              },
+              "existing": {
+                "$ref": "#/$defs/prose",
+                "description": "What happens to records saved before the change."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

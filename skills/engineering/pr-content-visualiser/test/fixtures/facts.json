@@ -1,0 +1,26 @@
+{
+  "repository": "example/remindly",
+  "pullRequest": 42,
+  "base": "1111111111111111111111111111111111111111",
+  "head": "2222222222222222222222222222222222222222",
+  "files": [
+    { "path": "CONTEXT.md", "added": 2, "deleted": 0, "kind": "doc", "module": "CONTEXT" },
+    { "path": "app/src/settings/zone.ts", "added": 34, "deleted": 0, "kind": "code", "module": "settings" },
+    { "path": "app/src/reminders/edit.tsx", "added": 12, "deleted": 5, "kind": "code", "module": "reminders" },
+    { "path": "api/src/reminders/save.ts", "added": 28, "deleted": 9, "kind": "code", "module": "reminders" },
+    { "path": "api/src/reminders/save.test.ts", "added": 40, "deleted": 0, "kind": "test", "module": "reminders" },
+    { "path": "api/src/scheduler/due.ts", "added": 22, "deleted": 14, "kind": "code", "module": "scheduler" },
+    { "path": "api/src/store/reminders.ts", "added": 9, "deleted": 2, "kind": "code", "module": "store" }
+  ],
+  "totals": { "added": 147, "deleted": 30, "codeLines": 105, "fileCount": 7 },
+  "fullPage": true,
+  "glossaryPath": "CONTEXT.md",
+  "glossaryChanges": [
+    { "term": "Home zone", "change": "added", "before": null, "after": "The time zone the user's phone was last in. A reminder's time is read in it." }
+  ],
+  "schemaFiles": [],
+  "packages": [],
+  "configFiles": [],
+  "architectureChanged": false,
+  "screenshots": []
+}

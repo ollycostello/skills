@@ -1,0 +1,8 @@
+{
+  "name": "ollycostello-skills",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test skills/*/*/test/*.test.mjs"
+  }
+}
