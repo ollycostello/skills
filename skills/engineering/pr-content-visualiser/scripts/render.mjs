@@ -173,7 +173,7 @@ ${review.biggerGoal ? `<p class="goal"><b>Part of a bigger goal:</b> ${prose(rev
 const facet = (f, side) => `<div class="side ${side}"><div class="head">${side === "before" ? "Before" : "After"}</div><p>${prose(f.caption, "outcome")}</p><ul>${f.items.map((i) => `<li>${prose(i, "outcome")}</li>`).join("")}</ul></div>`;
 out.push(section("What you'll see differently", `<p class="example">${prose(review.outcome.example, "outcome")}</p><div class="sides">${facet(review.outcome.before, "before")}${facet(review.outcome.after, "after")}</div>`));
 
-// Before/after screenshots (R25): Clanker passes the captured files, and the
+// Before/after screenshots (R25): the facts name the captured files, and the
 // page carries them as data, so it still shows them opened from disk.
 const image = (path, alt) => path ? `<img alt="${esc(alt)}" src="data:image/png;base64,${readFileSync(path).toString("base64")}">` : `<div class="noshot">No screen</div>`;
 const shots = (facts.screenshots ?? []).filter((s) => s.before || s.after);
@@ -245,7 +245,7 @@ if (v.states) {
 }
 if (v.cost) out.push(section("New running costs", `<table><tr><th>What</th><th>Before</th><th>After</th></tr>${v.cost.items.map((c) => `<tr><td>${esc(capital(c.what))}</td><td>${esc(c.before)}</td><td>${esc(c.after)}</td></tr>`).join("")}</table>`, { because: v.cost.because }));
 
-// What Clanker shows from the diff
+// What the facts show from the diff
 function wordDiff(a, b) {
   const A = a.split(/(\s+)/), B = b.split(/(\s+)/), n = A.length, m = B.length;
   const L = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
@@ -263,7 +263,7 @@ function wordDiff(a, b) {
 const flat = (s) => (s || "").replace(/\n_Avoid_:[\s\S]*$/, "").replace(/\s+/g, " ").trim();
 if (facts.glossaryChanges.length) out.push(section("Glossary changes", `<table>${facts.glossaryChanges.map((g) => `<tr><td class="w110">${symTag({ added: "new", redefined: "changed", removed: "removed" }[g.change], g.change)}</td><td><b>${esc(g.term)}</b>: ${g.change === "redefined" ? wordDiff(flat(g.before), flat(g.after)) : g.change === "added" ? `<ins>${esc(flat(g.after))}</ins>` : `<del>${esc(flat(g.before))}</del>`}</td></tr>`).join("")}</table>`, { q: `From <code>${esc(facts.glossaryPath)}</code>, as the diff changes it.` }));
 if (facts.schemaFiles.length) {
-  // Clanker knows a schema file changed; the agent says what that means for the records.
+  // The facts know a schema file changed; the agent says what that means for the records.
   const sd = review.storedData;
   if (!sd) checks.push("a schema file changed but review.json has no storedData");
   const rows = sd ? `<table><tr><th></th><th>Field</th><th>What it holds</th><th>Records saved before</th></tr>${sd.fields.map((f) => `<tr><td>${symTag(f.state)}</td><td><code>${esc(f.record)}.${esc(f.field)}</code></td><td>${prose(f.holds, "stored data")}</td><td>${prose(f.existing, "stored data")}</td></tr>`).join("")}</table>` : "";

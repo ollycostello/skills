@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -219,4 +219,39 @@ test("checks.txt gives a skipped visual's reason as plain text", () => {
   execFileSync("node", [join(scripts, "render.mjs"), "--facts", join(here, "fixtures", "facts.json"), "--review", file,
     "--glossary", join(here, "fixtures", "glossary.md"), "--out", join(dir, "page.html"), "--checks", join(dir, "checks.txt")], { stdio: "ignore" });
   assert.match(readFileSync(join(dir, "checks.txt"), "utf8"), /^skipped layers: Over budget: the server layer is in the change map\.$/m);
+});
+
+test("the folder the page is made in never counts as part of the change", () => {
+  const { dir, base } = repository();
+  const out = join(dir, "pages", "one");
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, "review.json"), "{}\n");
+  writeFileSync(join(dir, "pages", "kept.ts"), "export const kept = 1;\n");
+  execFileSync("node", [join(scripts, "facts.mjs"), ...["--repo", dir, "--base", base, "--out", join(out, "facts.json")]]);
+  const result = JSON.parse(readFileSync(join(out, "facts.json"), "utf8"));
+  assert.deepEqual(result.files.map((f) => f.path), ["pages/kept.ts"]);
+});
+
+test("the output folder is made when it is not there yet", () => {
+  const { dir, base } = repository();
+  const out = join(dir, "pages", "new", "facts.json");
+  execFileSync("node", [join(scripts, "facts.mjs"), ...["--repo", dir, "--base", base, "--out", out]]);
+  assert.deepEqual(JSON.parse(readFileSync(out, "utf8")).files, []);
+});
+
+test("an untracked link to a folder is not a changed file", () => {
+  const { dir, base } = repository();
+  symlinkSync(mkdtempSync(join(tmpdir(), "linked-")), join(dir, "node_modules"));
+  assert.deepEqual(facts(["--repo", dir, "--base", base]).files, []);
+});
+
+test("the architecture document is the one named", () => {
+  const { dir, git } = repository();
+  const diagram = (to) => `# Architecture\n\n\`\`\`mermaid\ngraph LR; a-->${to}\n\`\`\`\n`;
+  writeFileSync(join(dir, "ARCH.md"), diagram("b"));
+  git("add", "-A");
+  git("commit", "-qm", "diagram");
+  writeFileSync(join(dir, "ARCH.md"), diagram("c"));
+  assert.equal(facts(["--repo", dir, "--base", "HEAD", "--architecture", "ARCH.md"]).architectureChanged, true);
+  assert.equal(facts(["--repo", dir, "--base", "HEAD"]).architectureChanged, false);
 });

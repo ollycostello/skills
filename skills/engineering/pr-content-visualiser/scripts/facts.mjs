@@ -3,7 +3,8 @@
 // agent's review.json never has to state it.
 //
 //   node facts.mjs --repo <checkout> [--base <sha>] [--head <sha or tree>] [--pr n]
-//     [--screenshots shots.json] [--repository owner/name] [--glossary CONTEXT.md] [--out facts.json]
+//     [--screenshots shots.json] [--repository owner/name] [--glossary CONTEXT.md]
+//     [--architecture docs/architecture.md] [--ignore folder/] [--out facts.json]
 //
 // Without --head it reads the working tree, committed or not, and writes
 // nothing into .git, so it runs inside a sandbox that may only write the
@@ -12,8 +13,8 @@
 // commits and fetches them, so that form needs the network.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((pairs, arg, i, all) => (arg.startsWith("--") ? [...pairs, [arg.slice(2), all[i + 1]]] : pairs), []),
@@ -59,10 +60,15 @@ function module(path) {
   if (!path.includes("/")) return path.replace(/\.md$/, "");
   return path.split("/").slice(0, 2).join("/");
 }
-// The working tree's untracked files count as added, all but the page's own folder.
-const IGNORED = ["clanker-artifacts/", ".pr-content-visualiser/", ...(args.ignore ? [args.ignore] : [])];
+// The working tree's untracked files count as added, all but the folder the
+// page is being made in and one named by --ignore.
+if (args.out) mkdirSync(dirname(resolve(args.out)), { recursive: true });
+const own = args.out ? relative(realpathSync(args.repo), realpathSync(dirname(resolve(args.out)))).split(sep).join("/") : "";
+const IGNORED = [...(own && !own.startsWith("..") ? [`${own}/`] : []), ...(args.ignore ? [args.ignore] : [])];
+// An untracked link to a folder, such as a shared node_modules, has no lines.
+const linksFolder = (path) => statSync(join(args.repo, path), { throwIfNoEntry: false })?.isDirectory() ?? true;
 const untracked = worktree
-  ? git("ls-files", "--others", "--exclude-standard").trim().split("\n").filter((p) => p && !IGNORED.some((dir) => p.startsWith(dir)))
+  ? git("ls-files", "--others", "--exclude-standard").trim().split("\n").filter((p) => p && !IGNORED.some((dir) => p.startsWith(dir)) && !linksFolder(p))
     .map((path) => `${(show(null, path) ?? "").split("\n").filter((_, i, all) => i < all.length - 1 || all[i]).length}\t0\t${path}`)
   : [];
 const numstat = [...git("diff", "--numstat", base, ...(worktree ? [] : [head])).trim().split("\n").filter(Boolean), ...untracked];
@@ -73,11 +79,9 @@ const files = numstat.map((line) => {
 const sum = (list) => list.reduce((n, f) => n + f.added + f.deleted, 0);
 const codeLines = sum(files.filter((f) => f.kind === "code"));
 
-// Repository settings, read at the head (Clanker's .clanker.yml may name the glossary)
-const clankerYml = show(head, ".clanker.yml") || "";
-const setting = (key) => clankerYml.match(new RegExp(`^\\s+${key}:\\s*(\\S+)`, "m"))?.[1];
-const glossaryPath = args.glossary || setting("glossary") || "CONTEXT.md";
-const architecturePath = setting("architecture");
+const glossaryPath = args.glossary || "CONTEXT.md";
+// A document whose Mermaid diagrams show the architecture, when one is named.
+const architecturePath = args.architecture;
 
 // Glossary: **Term**: blocks, compared at base and head
 function terms(text) {
@@ -102,7 +106,7 @@ const packages = files.filter((f) => f.path.endsWith("package.json")).flatMap((f
   return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((n) => a[n] !== b[n])
     .map((name) => ({ manifest: f.path, name, before: a[name] ?? null, after: b[name] ?? null }));
 });
-const configFiles = files.filter((f) => /(^|\/)\.env(\.|$)|(^|\/)infra\/|\.clanker\.yml$/.test(f.path)).map((f) => f.path);
+const configFiles = files.filter((f) => /(^|\/)\.env(\.|$)|(^|\/)infra\//.test(f.path)).map((f) => f.path);
 const mermaidBlocks = (text) => (text || "").match(/```mermaid[\s\S]*?```/g) || [];
 const architectureChanged = !!architecturePath &&
   JSON.stringify(mermaidBlocks(show(base, architecturePath))) !== JSON.stringify(mermaidBlocks(show(head, architecturePath)));

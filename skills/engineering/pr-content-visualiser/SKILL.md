@@ -20,12 +20,12 @@ Everything runs with Node alone and offline (except `--pr`, which asks `gh`), an
 1. **Facts.**
 
    ```sh
-   node SKILL/scripts/facts.mjs --repo . [--pr <n>] [--base <sha>] [--repository <owner/name>] [--screenshots shots.json] --out <dir>/facts.json
+   node SKILL/scripts/facts.mjs --repo . [--pr <n>] [--base <sha>] [--repository <owner/name>] [--glossary <path>] [--architecture <path>] [--screenshots shots.json] --out <dir>/facts.json
    ```
 
-   Leave `--base` out to compare against the default branch. Pass a screenshots list only if you were given one. Done when `facts.json` lists every file the change touches.
+   Leave `--base` out to compare against the default branch. Pass a glossary, architecture document or screenshots list only if you were given one; without `--glossary` it looks for `CONTEXT.md`. Done when `facts.json` lists every file the change touches.
 
-2. **The fixed fields.** Read [`schema/review.schema.json`](schema/review.schema.json), then write `<dir>/review.json` with `title`, `purpose`, `biggerGoal`, `outcome`, `areas`, `trail`, `changeMap` and `newNames`. Treat `facts.json` as true and restate none of it; read the diff, the PR description if there is one, and the glossary (`documentation.glossary` in `.clanker.yml`, else `CONTEXT.md`, else none). Done when every required field holds something true of this change.
+2. **The fixed fields.** Read [`schema/review.schema.json`](schema/review.schema.json), then write `<dir>/review.json` with `title`, `purpose`, `biggerGoal`, `outcome`, `areas`, `trail`, `changeMap` and `newNames`. Treat `facts.json` as true and restate none of it; read the diff, the PR description if there is one, and the glossary (the one you were given, else `CONTEXT.md`, else none). Done when every required field holds something true of this change.
    - `outcome` is one concrete case, before and after, as whoever uses the software meets it: real values, screens or output, not functions.
    - `areas` are the places this change's code runs, ordered from the user outwards: a screen, a server, a worker, a database, a build step, a third party. Name each in a few words for this repository and pick its `icon` from the schema's set. Use 1 to 5, only those the change's parts live in.
    - `trail` explains why this change exists and why each of its files had to change, the way you'd explain it to a teammate. `wanted` is the requirement in the asker's words: what has to be true for the user afterwards, and why it matters, in a sentence or two. Then up to 5 steps, each under the step that made it necessary (`follows`: its number, or 0 for the requirement):
@@ -59,7 +59,7 @@ Everything runs with Node alone and offline (except `--pr`, which asks `gh`), an
    node SKILL/scripts/render.mjs --facts <dir>/facts.json --review <dir>/review.json [--glossary <glossary>] --out <dir>/page.html
    ```
 
-   The renderer writes `checks.txt` beside the page: words marked as terms that aren't in the glossary, avoided words, files a part names that the diff doesn't touch. Done when every line of `checks.txt` other than the `skipped` ones is fixed in `review.json`, it validates, and the page is drawn again.
+   If you were given a file name for the page, pass that as `--out` instead. The renderer writes `checks.txt` beside the page: words marked as terms that aren't in the glossary, avoided words, files a part names that the diff doesn't touch. Done when every line of `checks.txt` other than the `skipped` ones is fixed in `review.json`, it validates, and the page is drawn again.
 
 7. **Hand it over.** If you were given `<dir>`, give the page's path and stop: publishing it is someone else's job. Otherwise open it (`open` on macOS, `xdg-open` on Linux) and give the path. Done when the path is given.
 
