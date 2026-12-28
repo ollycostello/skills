@@ -137,6 +137,8 @@ section.check { border: 1px solid var(--line); border-left: 3px solid color-mix(
 .chain .role { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .did { font-weight: 600; font-size: 14.5px; line-height: 1.45; margin-top: 4px; } .why { font-size: 13px; color: var(--muted); margin: 2px 0 6px; }
 .parts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.files { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 5px; color: var(--muted); font-size: 11.5px; }
+.files:empty { display: none; }
 .part { font-size: 11.5px; border: 1px solid var(--line); background: var(--soft); border-radius: 4px; padding: 1px 6px; }
 .part.new { border: 1px solid color-mix(in srgb, var(--new) 45%, transparent); background: transparent; } .part.changed { border: 1px solid color-mix(in srgb, var(--chg) 45%, transparent); background: transparent; }
 .part.removed { border: 1.5px dashed var(--gone); color: var(--gone); text-decoration: line-through; }

@@ -65,13 +65,13 @@ export function validate(value, schema) {
   const ex = v.stepsByArea?.example;
   if (ex && Array.isArray(ex.steps) && ex.steps.length !== (v.stepsByArea.steps || []).length)
     problems.push(`review.visuals.stepsByArea.example.steps: has ${ex.steps.length} lines for ${(v.stepsByArea.steps || []).length} steps`);
-  // The trail is read as plain sentences; code names live in the diagrams.
+  // A step's need is read as plain sentences; only what was done may name code.
   // Each step grows from what was wanted or from an earlier step, and the
   // chain starts with the main task.
   const steps = Array.isArray(value?.trail?.steps) ? value.trail.steps : [];
   steps.forEach((s, i) => {
     const at = `review.trail.steps[${i}]`;
-    for (const key of ["because", "did"]) if (/`/.test(s?.[key] ?? "")) problems.push(`${at}.${key}: names code; say it in plain words`);
+    if (/`/.test(s?.because ?? "")) problems.push(`${at}.because: names code; say it in plain words`);
     if (Number.isInteger(s?.follows) && s.follows > i) problems.push(`${at}.follows: ${s.follows} is not an earlier step`);
   });
   if (steps.length && (steps[0]?.role !== "main" || steps[0]?.follows !== 0)) problems.push("review.trail.steps[0]: should be the main task, following 0");

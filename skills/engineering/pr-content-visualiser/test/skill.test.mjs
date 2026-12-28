@@ -187,6 +187,29 @@ test("the trail draws as a tree under what was wanted", () => {
   assert.match(page, /<span class="n">2<\/span>.*?<ul><li><div class="link needed">\s*<div class="ntop"><span class="n">3<\/span>/s);
 });
 
+test("a step lists the files behind its parts", () => {
+  const page = render(fixture("review.json"));
+  assert.match(page, /<div class="files"><code title="api\/src\/reminders\/save\.ts">save\.ts<\/code><\/div>/);
+});
+
+test("a step's own files replace its parts' files", () => {
+  const review = fixture("review.json");
+  review.trail.steps[0].files = ["CONTEXT.md"];
+  assert.deepEqual(validate(review, schema), []);
+  const page = render(review);
+  assert.match(page, /<div class="files"><code title="CONTEXT\.md">CONTEXT\.md<\/code><\/div>/);
+  assert.doesNotMatch(page, /<div class="files"><code title="api\/src\/reminders\/save\.ts">/);
+});
+
+test("an edge step is accepted, and only what was done may name code", () => {
+  const review = fixture("review.json");
+  review.trail.steps[1].role = "edge";
+  review.trail.steps[1].did = "Added `zone.ts` to remember the **home zone**.";
+  assert.deepEqual(validate(review, schema), []);
+  review.trail.steps[1].because = "The `save` call needs a zone.";
+  assert.deepEqual(validate(review, schema), ["review.trail.steps[1].because: names code; say it in plain words"]);
+});
+
 test("checks.txt gives a skipped visual's reason as plain text", () => {
   const review = fixture("review.json");
   review.skipped = [{ visual: "layers", why: "Over budget: the **server** layer is in the change map." }];

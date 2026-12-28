@@ -188,9 +188,23 @@ if (v.focus) out.push(section("Check this", `<p>${prose(v.focus.what, "focus")}<
 // How we got here: a tree from what was wanted, each step under the one that
 // made it necessary, so the reader sees why each part had to change.
 const partLabel = Object.fromEntries(review.changeMap.parts.map((p) => [p.id, p]));
-const ROLE = { main: "Main task", needed: "Needed for it", consistency: "To stay consistent", linking: "Ties it together" };
+const ROLE = { main: "Main task", needed: "Needed for it", consistency: "To stay consistent", linking: "Ties it together", edge: "Came up along the way" };
 const lower = (html) => html.replace(/^((?:<[^>]*>)*)([A-Z])(?=[a-z ])/, (_, tags, c) => tags + c.toLowerCase());
 const chainSteps = review.trail.steps;
+// The files a step changed, or every file behind its parts, by name; the folder is added only where two
+// changed files share a name.
+const baseName = (path) => path.split("/").pop();
+const stepFiles = (step, n) => {
+  const paths = (step.files || step.parts.flatMap((id) => partLabel[id]?.files || [])).map((f) => {
+    const found = fileLines[f] ?? facts.files.find((x) => x.path.endsWith("/" + f));
+    if (!found && step.files) checks.push(`trail step ${n} names a file the diff doesn't touch: ${f}`);
+    return found?.path ?? f;
+  });
+  return [...new Set(paths)].map((path) => {
+    const shared = facts.files.filter((x) => baseName(x.path) === baseName(path)).length > 1;
+    return `<code title="${esc(path)}">${esc(shared ? path.split("/").slice(-2).join("/") : baseName(path))}</code>`;
+  }).join("");
+};
 // Numbered in reading order, top to bottom, not in the order they were listed.
 let shown = 0;
 const branch = (from) => {
@@ -199,10 +213,11 @@ const branch = (from) => {
     <div class="ntop"><span class="n">${++shown}</span><span class="role">${ROLE[s.role]}</span></div>
     <div class="did">${prose(s.did, "trail")}</div><div class="why">Because ${lower(prose(s.because, "trail"))}</div>
     <div class="parts">${s.parts.map((id) => { const p = partLabel[id]; return p ? `<span class="part ${p.state}">${SYM[p.state]} ${label(p.label)}</span>` : (checks.push(`trail step ${i + 1} names unknown part "${id}"`), ""); }).join("")}</div>
+    <div class="files">${stepFiles(s, i + 1)}</div>
   </div>${branch(i + 1)}</li>`).join("")}</ul>` : "";
 };
 out.push(section("How we got here", `<div class="chain"><div class="wanted"><span class="role">You wanted</span>${prose(review.trail.wanted, "trail")}</div>${branch(0)}</div>`,
-  { q: "The main task, and each step it made necessary, under the step that caused it.", sum: plural(chainSteps.length, "step") }));
+  { q: "What was needed, what we did for it, and what each step then made necessary.", sum: plural(chainSteps.length, "step") }));
 
 // The agent's chosen visuals, in the template's order
 if (v.journey) out.push(section("The user's journey", `${kindLabel("User journey", "what a person does, screen by screen")}<div class="screens"><span class="person">🧍</span>${v.journey.steps.map((s, i) => `<span class="arrow">→</span><div class="screen ${s.state}"><span class="n">${i + 1}</span>${s.shows.map((b) => `<div class="b">${esc(b)}</div>`).join("")}<div class="cap">${esc(s.does)}${s.state !== "same" ? ` <span class="${s.state}">(${SYM[s.state]})</span>` : ""}</div><div class="scr">${esc(s.screen)}</div></div>`).join("")}</div></div>`, { because: v.journey.because }));

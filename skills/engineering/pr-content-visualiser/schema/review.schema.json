@@ -263,8 +263,8 @@
       "properties": {
         "wanted": {
           "type": "string",
-          "maxLength": 120,
-          "description": "What was wanted, in the asker's terms, as one short phrase."
+          "maxLength": 300,
+          "description": "The requirement in the asker's words: what has to be true for the user afterwards and why it matters, in a sentence or two."
         },
         "steps": {
           "type": "array",
@@ -292,19 +292,20 @@
                   "main",
                   "needed",
                   "consistency",
-                  "linking"
+                  "linking",
+                  "edge"
                 ],
-                "description": "main: the task that delivers what was wanted. needed: a piece the step it follows can't work without. consistency: a change elsewhere so the rest still agrees with it. linking: what connects the pieces so they work as one."
+                "description": "main: the task that delivers what was wanted. needed: a piece the step it follows can't work without. consistency: a change elsewhere so the rest still agrees with it. linking: what connects the pieces so they work as one. edge: a case that only shows up once the pieces are connected."
               },
               "did": {
                 "type": "string",
-                "maxLength": 140,
-                "description": "What we built or changed for it, in one short sentence. Plain words; **Term** for a glossary term; no `code`."
+                "maxLength": 220,
+                "description": "What we built or changed for it, and where, in one sentence. **Term** for a glossary term; `code` only for the new files, functions or components it names."
               },
               "because": {
                 "type": "string",
-                "maxLength": 120,
-                "description": "Why the step it follows forced this one, in one short sentence. Plain words; **Term** for a glossary term; no `code`."
+                "maxLength": 220,
+                "description": "The need that makes this step necessary, in one sentence: the requirement for step 1, what an earlier step now demands after that. Not how the old code was shaped. Plain words; **Term** for a glossary term; no `code`."
               },
               "parts": {
                 "type": "array",
@@ -313,6 +314,13 @@
                 },
                 "minItems": 1,
                 "description": "Part ids from changeMap."
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The changed files this step's need put there, as facts.json lists them. Without it the page lists every file of the step's parts."
               }
             }
           }
