@@ -8,7 +8,7 @@ npx skills add ollycostello/skills
 
 ## Engineering
 
-- [`pr-content-visualiser`](skills/engineering/pr-content-visualiser): one
+- [`pr-explainer`](skills/engineering/pr-explainer): one
   self-contained HTML page that explains, visually and without its code, how a
   pull request's changes produce its new behaviour.
 

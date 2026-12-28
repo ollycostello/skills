@@ -1,4 +1,4 @@
-# pr-content-visualiser
+# pr-explainer
 
 One self-contained HTML page that explains how a pull request's changes
 produce its new behaviour, visually and without its code. The agent writes

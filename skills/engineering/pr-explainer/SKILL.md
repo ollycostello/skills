@@ -1,10 +1,10 @@
 ---
-name: pr-content-visualiser
+name: pr-explainer
 description: Draws one self-contained HTML page that explains, visually and without its code, how a pull request's changes produce its new behaviour. Run it on the current branch or a PR number.
 disable-model-invocation: true
 ---
 
-# PR content visualiser
+# PR explainer
 
 One HTML page a developer opens to understand how a change works without reading its code. It explains; it never suggests changes, and there is nothing on it to act on. Three scripts do the mechanical work; you write `review.json`, the part only someone who has read the change can say. You never write HTML or layout. `SKILL` below means this skill's folder.
 
@@ -13,7 +13,7 @@ Everything runs with Node alone and offline (except `--pr`, which asks `gh`), an
 ## Inputs
 
 - **What to draw.** With no argument, the current branch against where it left the default branch, uncommitted files included. With a PR number, that pull request.
-- **`<dir>`**, where the page goes. Use the folder you were given. Otherwise make `$TMPDIR/pr-content-visualiser/<repo>-<branch or pr-n>/`.
+- **`<dir>`**, where the page goes. Use the folder you were given. Otherwise make `$TMPDIR/pr-explainer/<repo>-<branch or pr-n>/`.
 
 ## Steps
 

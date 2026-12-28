@@ -1,5 +1,5 @@
 interface:
-  display_name: "PR Content Visualiser"
+  display_name: "PR Explainer"
   short_description: "Draw a page explaining how a PR works"
 policy:
   allow_implicit_invocation: false

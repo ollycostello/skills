@@ -312,7 +312,7 @@ out.push(section("Where the lines went", `<div class="treemap">${tiles}</div><di
 // they are not part of reviewing the change.
 for (const s of review.skipped) checks.push(`skipped ${s.visual}: ${String(s.why ?? "").replace(/\*\*(.+?)\*\*/g, "$1")}`);
 
-out.push(`<footer>Base <code>${facts.base.slice(0, 7)}</code> · head <code>${facts.head.slice(0, 7)}</code>${facts.uncommitted ? " with uncommitted changes" : ""} · drawn by pr-content-visualiser</footer>`);
+out.push(`<footer>Base <code>${facts.base.slice(0, 7)}</code> · head <code>${facts.head.slice(0, 7)}</code>${facts.uncommitted ? " with uncommitted changes" : ""} · drawn by pr-explainer</footer>`);
 
 // ---------- page ----------
 

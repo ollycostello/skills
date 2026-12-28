@@ -2,7 +2,7 @@
 // kept per browser; storage can be missing or blocked, and then the toggle
 // still works for this visit.
 (function () {
-  var KEY = "pr-content-visualiser-theme", root = document.documentElement;
+  var KEY = "pr-explainer-theme", root = document.documentElement;
   try { var saved = localStorage.getItem(KEY); if (saved === "light" || saved === "dark") root.dataset.theme = saved; } catch (e) {}
   document.addEventListener("DOMContentLoaded", function () {
     var button = document.querySelector("button.theme");
